@@ -1,8 +1,12 @@
-package github.lukesovell.payments
+package github.lukesovell
 
-import github.lukesovell.payments.formats.JacksonMessage
-import github.lukesovell.payments.formats.jacksonMessageLens
-import github.lukesovell.payments.routes.ExampleContractRoute
+import com.sksamuel.hoplite.ConfigLoaderBuilder
+import com.sksamuel.hoplite.addResourceSource
+import github.lukesovell.config.AppConfig
+import github.lukesovell.config.configModule
+import github.lukesovell.config.JacksonMessage
+import github.lukesovell.config.jacksonMessageLens
+import github.lukesovell.payments.di.paymentModule
 import org.http4k.contract.contract
 import org.http4k.contract.openapi.ApiInfo
 import org.http4k.contract.openapi.v3.OpenApi3
@@ -20,6 +24,7 @@ import org.http4k.routing.routes
 import org.http4k.security.ApiKeySecurity
 import org.http4k.server.Undertow
 import org.http4k.server.asServer
+import org.koin.core.context.startKoin
 
 val app: HttpHandler = routes(
     "/ping" bind GET to {
@@ -49,9 +54,21 @@ val app: HttpHandler = routes(
 )
 
 fun main() {
-    val printingApp: HttpHandler = PrintRequest().then(app)
+    val appConfig = loadAppConfig() // Hoplite
 
-    val server = printingApp.asServer(Undertow(8080)).start()
+    startKoin {
+        modules(configModule(appConfig), paymentModule)
+    }
+
+    val printingApp: HttpHandler = PrintRequest().then(app)
+    val server = printingApp.asServer(Undertow(appConfig.server.port)).start()
 
     println("Server started on " + server.port())
+}
+
+fun loadAppConfig(): AppConfig {
+    return ConfigLoaderBuilder.default()
+        .addResourceSource("/application.yaml")
+        .build()
+        .loadConfigOrThrow<AppConfig>()
 }

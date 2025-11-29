@@ -1,4 +1,4 @@
-package github.lukesovell.payments.routes
+package github.lukesovell
 
 import org.http4k.contract.ContractRoute
 import org.http4k.contract.meta

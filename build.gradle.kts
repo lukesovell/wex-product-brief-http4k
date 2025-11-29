@@ -24,20 +24,14 @@ kotlin {
     }
 }
 
-application {
-    mainClass = "github.lukesovell.payments.ApplicationKt"
+tasks.shadowJar {
+    mergeServiceFiles()
 }
 
-//tasks {
-//    shadowJar {
-//        archiveBaseName.set(project.name)
-//        archiveClassifier = null
-//        archiveVersion = null
-//        mergeServiceFiles()
-//        dependsOn(distTar, distZip)
-//        isZip64 = true
-//    }
-//}
+application {
+    mainClass = "github.lukesovell.ApplicationKt"
+}
+
 
 repositories {
     mavenCentral()
@@ -70,6 +64,13 @@ dependencies {
     implementation("org.http4k:http4k-core")
     implementation("org.http4k:http4k-format-jackson")
     implementation("org.http4k:http4k-server-undertow")
+    implementation("com.sksamuel.hoplite:hoplite-core:2.9.0")
+    implementation("com.sksamuel.hoplite:hoplite-yaml:2.9.0")
+    implementation("io.insert-koin:koin-core:4.1.1")
+    implementation("org.jetbrains.exposed:exposed-core:0.41.1")
+    implementation("org.jetbrains.exposed:exposed-dao:0.41.1")
+    implementation("org.jetbrains.exposed:exposed-jdbc:0.41.1")
+
     testImplementation("org.http4k:http4k-testing-approval")
     testImplementation("org.http4k:http4k-testing-hamkrest")
     testImplementation("org.http4k:http4k-testing-kotest")

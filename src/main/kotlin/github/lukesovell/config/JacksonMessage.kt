@@ -1,4 +1,4 @@
-package github.lukesovell.payments.formats
+package github.lukesovell.config
 
 import org.http4k.core.Body
 import org.http4k.format.Jackson.auto
