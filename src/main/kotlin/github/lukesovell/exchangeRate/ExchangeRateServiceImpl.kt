@@ -3,16 +3,27 @@ package github.lukesovell.exchangeRate
 import github.lukesovell.config.ExchangeRateApiConfig
 import github.lukesovell.payments.constant.USD_CURRENCY_DESC
 import org.http4k.client.OkHttp
+import org.http4k.contract.openapi.OpenAPIJackson.auto
+import org.http4k.core.Body
 import org.http4k.core.HttpHandler
+import org.http4k.core.Method
+import org.http4k.core.Request
+import org.http4k.core.Uri
+import org.http4k.core.then
+import org.http4k.filter.ClientFilters.SetBaseUriFrom
 import java.math.BigDecimal
 import java.math.RoundingMode
 
 class ExchangeRateServiceImpl(
-    val config: ExchangeRateApiConfig,
-    val http: HttpHandler = OkHttp()
+    config: ExchangeRateApiConfig,
+    http: HttpHandler = OkHttp()
 ) : ExchangeRateService {
 
-    override suspend fun convert(amount: BigDecimal, currency: String, date: String): BigDecimal {
+    private val http = SetBaseUriFrom(Uri.of(config.url)).then(http)
+    private val responseLens = Body.auto<ExchangeRateResponse>().toLens()
+
+
+    override fun convert(amount: BigDecimal, currency: String, date: String): BigDecimal {
         if (currency == USD_CURRENCY_DESC) {
             return amount
         }
@@ -21,16 +32,18 @@ class ExchangeRateServiceImpl(
         return (amount * exchangeRate).setScale(2, RoundingMode.HALF_UP)
     }
 
-    private suspend fun getExchangeRateForDate(currency: String, date: String): BigDecimal {
-//        val response = client.get(config.url) {
-//            url {
-//                parameter("filter", "country_currency_desc:eq:$currency,record_date:lt:$date")
-//                parameter("sort", "-record_date")
-//            }
-//        }.body<ExchangeRateResponse>()
-        var response: ExchangeRateResponse = TODO()
+    private fun getExchangeRateForDate(currency: String, date: String): BigDecimal {
+        val response = http(
+            Request(Method.GET, "")
+                .query("filter", "country_currency_desc:eq:$currency,record_date:lt:$date")
+                .query("sort", "-record_date")
+        )
 
-        val latestRate = response.data.firstOrNull()
+        val responseDto =
+            if (response.status.successful) responseLens(response)
+            else error("Exchange Rate API call failed with status ${response.status}")
+
+        val latestRate = responseDto.data.firstOrNull()
             ?: throw IllegalStateException("No exchange rate found for $currency before $date")
 
         return latestRate.exchangeRate

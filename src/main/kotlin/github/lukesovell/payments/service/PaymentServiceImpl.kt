@@ -12,7 +12,7 @@ class PaymentServiceImpl(
     val exchangeRateService: ExchangeRateService
 ) : PaymentService {
 
-    override suspend fun getByIdInCurrency(id: String, currency: String): PaymentDto {
+    override fun getByIdInCurrency(id: String, currency: String): PaymentDto {
         val paymentDto = repository.getPayment(id)
         val convertedPurchaseAmt = getAmountInCurrency(
             BigDecimal(paymentDto.purchaseAmount),
@@ -26,7 +26,7 @@ class PaymentServiceImpl(
         )
     }
 
-    private suspend fun getAmountInCurrency(purchaseAmount: BigDecimal, currency: String, date: Long): BigDecimal {
+    private fun getAmountInCurrency(purchaseAmount: BigDecimal, currency: String, date: Long): BigDecimal {
         val dateString = epochToDateString(date)
         return exchangeRateService.convert(purchaseAmount, currency, dateString)
     }

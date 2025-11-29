@@ -4,7 +4,6 @@ import github.lukesovell.payments.constant.USD_CURRENCY_DESC
 import github.lukesovell.payments.service.CreatePaymentDto
 import github.lukesovell.payments.service.PaymentDto
 import github.lukesovell.payments.service.PaymentService
-import kotlinx.coroutines.runBlocking
 import org.http4k.contract.openapi.OpenAPIJackson.auto
 import org.http4k.core.Body
 import org.http4k.core.Method.GET
@@ -24,7 +23,7 @@ fun paymentRoutes(service: PaymentService) = routes(
     "/payments/{id}" bind GET to { request ->
         val id = request.path("id")!!
         val currency = request.query("currency") ?: USD_CURRENCY_DESC
-        val paymentDto = runBlocking { service.getByIdInCurrency(id, currency) }
+        val paymentDto = service.getByIdInCurrency(id, currency)
         Response(OK).with(paymentDtoLens of paymentDto)
     },
 
