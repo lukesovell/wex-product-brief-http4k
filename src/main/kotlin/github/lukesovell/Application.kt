@@ -4,6 +4,7 @@ import com.sksamuel.hoplite.ConfigLoaderBuilder
 import com.sksamuel.hoplite.addResourceSource
 import github.lukesovell.config.AppConfig
 import github.lukesovell.config.configModule
+import github.lukesovell.config.configureDatabases
 import github.lukesovell.payments.di.paymentModule
 import github.lukesovell.payments.routes.paymentRoutes
 import github.lukesovell.payments.service.PaymentService
@@ -32,6 +33,8 @@ fun getApplicationRoutes(koin: Koin) = routes(
 
 fun main() {
     val appConfig = loadAppConfig()
+
+    configureDatabases(appConfig.database)
 
     val koin = startKoin {
         modules(configModule(appConfig), paymentModule)

@@ -4,17 +4,14 @@ import github.lukesovell.payments.service.PaymentDto
 import org.jetbrains.exposed.dao.UUIDEntity
 import org.jetbrains.exposed.dao.UUIDEntityClass
 import org.jetbrains.exposed.dao.id.EntityID
-import org.jetbrains.exposed.dao.id.IdTable
+import org.jetbrains.exposed.dao.id.UUIDTable
 import java.util.*
 
-object PaymentTable : IdTable<UUID>("payment") {
-    override val id = uuid("id").autoGenerate().entityId()
+object PaymentTable : UUIDTable("payment") {
     val description = varchar("description", 50)
     val transactionDate = long("transaction_date")
     val purchaseAmount = decimal("purchase_amount", 15, 2)
     val currency = varchar("currency", 50)
-
-    override val primaryKey = PrimaryKey(id)
 }
 
 class PaymentEntity(id: EntityID<UUID>) : UUIDEntity(id) {
