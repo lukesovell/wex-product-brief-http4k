@@ -1,0 +1,7 @@
+# Application
+
+## Package
+```
+./gradlew shadowJar
+```
+
