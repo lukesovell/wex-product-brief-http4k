@@ -2,11 +2,15 @@ package github.lukesovell.exchangeRate
 
 import github.lukesovell.config.ExchangeRateApiConfig
 import github.lukesovell.payments.constant.USD_CURRENCY_DESC
-import okhttp3.OkHttpClient
+import org.http4k.client.OkHttp
+import org.http4k.core.HttpHandler
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-class ExchangeRateServiceImpl(val config: ExchangeRateApiConfig,val client: OkHttpClient) : ExchangeRateService {
+class ExchangeRateServiceImpl(
+    val config: ExchangeRateApiConfig,
+    val http: HttpHandler = OkHttp()
+) : ExchangeRateService {
 
     override suspend fun convert(amount: BigDecimal, currency: String, date: String): BigDecimal {
         if (currency == USD_CURRENCY_DESC) {
@@ -24,7 +28,7 @@ class ExchangeRateServiceImpl(val config: ExchangeRateApiConfig,val client: OkHt
 //                parameter("sort", "-record_date")
 //            }
 //        }.body<ExchangeRateResponse>()
-        var response : ExchangeRateResponse = TODO()
+        var response: ExchangeRateResponse = TODO()
 
         val latestRate = response.data.firstOrNull()
             ?: throw IllegalStateException("No exchange rate found for $currency before $date")
